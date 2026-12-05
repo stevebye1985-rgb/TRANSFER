@@ -1,4 +1,4 @@
-name: Build TRANSFER APK
+name: Build TRANSFER V1.4 APK
 
 on:
   push:
@@ -10,14 +10,15 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-
     steps:
       - uses: actions/checkout@v4
 
-      - name: Prepare source
+      - name: Prepare V1.4 source only
         run: |
+          test -f TRANSFER-V1.4-FULL.zip
           mkdir -p transfer-build
-          unzip -oq TRANSFER-v1.1.zip -d transfer-build
+          unzip -oq TRANSFER-V1.4-FULL.zip -d transfer-build
+          grep -F "versionName '1.4'" transfer-build/app/build.gradle
 
       - uses: actions/setup-java@v4
         with:
@@ -32,10 +33,10 @@ jobs:
         run: gradle -p transfer-build :app:assembleDebug --stacktrace
 
       - name: Name APK
-        run: cp transfer-build/app/build/outputs/apk/debug/app-debug.apk TRANSFER-v1.1.apk
+        run: cp transfer-build/app/build/outputs/apk/debug/app-debug.apk TRANSFER-V1.4.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: TRANSFER-v1.1
-          path: TRANSFER-v1.1.apk
+          name: TRANSFER-V1.4
+          path: TRANSFER-V1.4.apk
           if-no-files-found: error
