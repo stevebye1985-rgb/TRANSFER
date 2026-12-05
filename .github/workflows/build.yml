@@ -1,0 +1,45 @@
+name: Build TRANSFER APK
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare source
+        run: |
+          mkdir -p transfer-build
+          unzip -oq TRANSFER-v1.1.zip -d transfer-build
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build APK
+        run: gradle -p transfer-build :app:assembleDebug --stacktrace
+
+      - name: Name APK
+        run: cp transfer-build/app/build/outputs/apk/debug/app-debug.apk TRANSFER-v1.1.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TRANSFER-v1.1
+          path: TRANSFER-v1.1.apk
+          if-no-files-found: error
